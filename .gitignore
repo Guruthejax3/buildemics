@@ -9,6 +9,8 @@ coverage/
 !.env.example
 *.log
 *.tsbuildinfo
+__pycache__/
+*.py[cod]
 packages/database/generated/
 apps/web/.vercel/
 

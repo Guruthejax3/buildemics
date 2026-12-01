@@ -1,23 +1,37 @@
-# Engineering foundation decisions
+# Buildemics architecture
 
-## Request flow
+## Request and data flow
 
 ```text
-Browser → Next.js web app → Express REST API → Prisma → PostgreSQL
-                         ↘ Supabase Auth / Storage (as features are added)
+Public browser ──→ Next.js server render ──→ Express public directory routes ──→ Prisma ──→ PostgreSQL
+Student browser ─→ Supabase Auth session ──→ Express bearer verification ──────→ Prisma ──→ PostgreSQL
+       │                                    │
+       └── owner-scoped Storage upload ─────┴── API fetches private PDF ──→ OpenAI Responses API
 ```
 
-The web app calls the API through `NEXT_PUBLIC_API_URL`. API endpoints stay in the separate Express service; Next.js is reserved for rendering and frontend experience. Private data is protected by API ownership checks, with explicit consent and publication state required before a profile may be exposed publicly.
+Next.js owns the web experience and server-rendered public profile pages. Express is a separate Node.js service and owns application logic. Express validates the Supabase bearer token with `auth.getUser()` before private actions; it never trusts an account ID from a request body. Admin role checks read only Supabase `app_metadata`.
 
-## Initial data boundaries
+## Privacy and publication invariants
 
-- `User` links a local account record to the Supabase Auth UUID and stores the application role.
-- `StudentProfile` is one-to-one with `User`; consent and publication are separate booleans so enabling consent never silently publishes.
-- Projects, research, and skills have explicit visibility states that default to private.
-- Documents belong to a profile, record a private storage path and processing state, and may be linked to AI-generation history.
-- Consent changes are append-only `ConsentHistory` records.
-- Profile deletion cascades to its dependent data; deleting a source document nulls its optional link in generation history.
+- A student profile and each project, research item, skill, and source document start private.
+- Directory and profile reads require both `publicConsent` and `isPublished`.
+- Profile fields for school, grade, and location are redacted unless their visibility is `PUBLIC`; email and document records are never selected for public routes.
+- Enabling consent is not a publish action. Publication requires required profile fields, a recorded review, and active consent.
+- Profile/content edits clear `reviewedAt` and unpublish the profile. Consent withdrawal also unpublishes it.
+- Public data is fetched without caching so withdrawal/edit changes take effect on the next request and remove URLs from the sitemap/llms feed.
+- Private PDF operations use an authenticated user's JWT and folder-scoped Storage RLS. OpenAI processing has a separate unchecked confirmation in the student UI. Generated text remains a draft; the student chooses what to copy into editable fields.
 
-## UI scope for this stage
+## Main data relationships
 
-The Buildemics logo/banner screenshot and brand palette are context only. This stage uses the supplied palette for a restrained foundation screen and does not establish the final directory or dashboard design. Review the remaining visual references before creating the product design system.
+- Supabase Auth user ID maps to one `User`; one `User` owns one `StudentProfile`.
+- A profile owns projects, research, skills, private source documents, and AI generation history.
+- A generation can refer to its source document; deleting that document nulls the history relation while deleting the storage object and document record.
+- Consent changes are append-only records linked to the owning user.
+
+## Environment and configuration
+
+The root `.env` is loaded by the Next config and Express environment parser. The browser receives only `NEXT_PUBLIC_*` values. OpenAI and database credentials stay server-side. There is no service-role credential in the product flow. Apply the Storage bucket/policies SQL in `supabase/migrations/` and create the relational tables with Prisma migrations after configuring `DIRECT_URL`.
+
+## Crawlability
+
+Public profile pages fetch their content on the server. They emit canonical and social metadata and Schema.org Person JSON-LD. `sitemap.xml` and `llms.txt` obtain profiles from the same consent- and publication-filtered API endpoint; both exclude private profiles by construction.

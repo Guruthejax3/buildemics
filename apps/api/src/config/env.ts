@@ -9,6 +9,8 @@ const EnvironmentSchema = z.object({
   WEB_ORIGIN: z.url().default("http://localhost:3000"),
   SUPABASE_URL: z.preprocess((value) => (value === "" ? undefined : value), z.url().optional()),
   SUPABASE_PUBLISHABLE_KEY: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(1).optional()),
+  OPENAI_API_KEY: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(1).optional()),
+  OPENAI_MODEL: z.string().default("gpt-4.1-mini"),
 });
 
 const parsed = EnvironmentSchema.safeParse(process.env);

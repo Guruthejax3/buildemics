@@ -51,11 +51,13 @@ model StudentProfile {
   locationVisibility    Visibility       @default(PRIVATE)
   profileImagePath      String?
   researchInterests     String[]        @default([])
+  achievements          String[]        @default([])
   publicConsent         Boolean         @default(false)
   isPublished           Boolean         @default(false)
   isBuildemicsResearcher Boolean        @default(false)
   profileCompleteness   Int             @default(0)
   publishedAt           DateTime?
+  reviewedAt            DateTime?
   projects              Project[]
   research              Research[]
   skills                Skill[]
