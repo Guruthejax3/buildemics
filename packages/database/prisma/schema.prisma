@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+}
+
+enum Visibility {
+  PRIVATE
+  PUBLIC
+}
+
+enum ProcessingStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id             String           @id @default(cuid())
+  authId         String           @unique @db.Uuid
+  email          String           @unique
+  role           UserRole         @default(STUDENT)
+  profile        StudentProfile?
+  consentHistory ConsentHistory[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+model StudentProfile {
+  id                    String          @id @default(uuid()) @db.Uuid
+  userId                String          @unique
+  user                  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName              String?
+  slug                  String          @unique
+  headline              String?
+  bio                   String?
+  school                String?
+  grade                 String?
+  location              String?
+  schoolVisibility      Visibility       @default(PRIVATE)
+  gradeVisibility       Visibility       @default(PRIVATE)
+  locationVisibility    Visibility       @default(PRIVATE)
+  profileImagePath      String?
+  researchInterests     String[]        @default([])
+  publicConsent         Boolean         @default(false)
+  isPublished           Boolean         @default(false)
+  isBuildemicsResearcher Boolean        @default(false)
+  profileCompleteness   Int             @default(0)
+  publishedAt           DateTime?
+  projects              Project[]
+  research              Research[]
+  skills                Skill[]
+  documents             Document[]
+  generations           AIGeneration[]
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  @@index([publicConsent, isPublished, isBuildemicsResearcher])
+  @@index([school, grade])
+}
+
+model Project {
+  id             String         @id @default(uuid()) @db.Uuid
+  profileId      String         @db.Uuid
+  profile        StudentProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title          String
+  description    String?
+  projectType    String?
+  technologies   String[]       @default([])
+  githubUrl      String?
+  demoUrl        String?
+  projectUrl     String?
+  imagePath      String?
+  visibility     Visibility     @default(PRIVATE)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([profileId, visibility])
+}
+
+model Research {
+  id              String         @id @default(uuid()) @db.Uuid
+  profileId       String         @db.Uuid
+  profile         StudentProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title           String
+  researchArea    String?
+  researchQuestion String?
+  abstract        String?
+  methodology     String?
+  findings        String?
+  publicationUrl  String?
+  visibility      Visibility     @default(PRIVATE)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([profileId, visibility])
+  @@index([researchArea])
+}
+
+model Skill {
+  id         String         @id @default(uuid()) @db.Uuid
+  profileId  String         @db.Uuid
+  profile    StudentProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name       String
+  category   String?
+  proficiency String?
+  visibility Visibility     @default(PRIVATE)
+  createdAt  DateTime       @default(now())
+
+  @@unique([profileId, name])
+  @@index([name, visibility])
+}
+
+model Document {
+  id               String           @id @default(uuid()) @db.Uuid
+  profileId        String           @db.Uuid
+  profile          StudentProfile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  storagePath      String           @unique
+  fileName         String
+  fileType         String
+  processingStatus ProcessingStatus @default(PENDING)
+  extractedText    String?
+  generations      AIGeneration[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([profileId, processingStatus])
+}
+
+model AIGeneration {
+  id                String           @id @default(uuid()) @db.Uuid
+  profileId         String           @db.Uuid
+  profile           StudentProfile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  documentId        String?          @db.Uuid
+  document          Document?        @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  model             String
+  generatedContent  Json
+  processingStatus  ProcessingStatus @default(PENDING)
+  errorInformation  String?
+  createdAt         DateTime         @default(now())
+
+  @@index([profileId, createdAt])
+  @@index([documentId])
+}
+
+model ConsentHistory {
+  id                   String   @id @default(uuid()) @db.Uuid
+  userId               String
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  previousConsentState Boolean
+  newConsentState      Boolean
+  createdAt            DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
