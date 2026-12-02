@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="space" x1="55" y1="30" x2="1535" y2="870" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#392077"/>
+      <stop offset=".48" stop-color="#21134f"/>
+      <stop offset="1" stop-color="#0d0c18"/>
+    </linearGradient>
+    <radialGradient id="planet" cx="0" cy="0" r="1" gradientTransform="matrix(458 352 -333 433 544 226)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#bd94f5"/>
+      <stop offset=".38" stop-color="#7945d8"/>
+      <stop offset="1" stop-color="#25134c"/>
+    </radialGradient>
+    <radialGradient id="flare" cx="0" cy="0" r="1" gradientTransform="matrix(0 494 -720 0 800 125)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a67aed" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#7051c6" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="sphere"><circle cx="800" cy="452" r="348"/></clipPath>
+    <path id="band1" d="M405 252C595 164 1005 164 1195 252"/>
+    <path id="band2" d="M359 318C574 240 1026 240 1241 318"/>
+    <path id="band3" d="M335 390C555 326 1045 326 1265 390"/>
+    <path id="band4" d="M327 460C553 422 1047 422 1273 460"/>
+    <path id="band5" d="M335 532C555 596 1045 596 1265 532"/>
+    <path id="band6" d="M359 604C574 682 1026 682 1241 604"/>
+    <path id="band7" d="M405 670C595 758 1005 758 1195 670"/>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#space)"/>
+  <rect width="1600" height="900" fill="url(#flare)"/>
+  <g fill="#fff" opacity=".66">
+    <circle cx="176" cy="176" r="2"/><circle cx="303" cy="298" r="1.5"/><circle cx="1350" cy="184" r="2"/><circle cx="1468" cy="335" r="1.5"/><circle cx="1272" cy="730" r="2"/><circle cx="263" cy="702" r="1.5"/><circle cx="1050" cy="114" r="1.5"/><circle cx="550" cy="786" r="2"/>
+  </g>
+  <g opacity=".34" stroke="#d6c2ff">
+    <path d="M80 450h340M1180 450h340" stroke-dasharray="2 12"/>
+    <circle cx="800" cy="452" r="390" stroke-width="1"/>
+    <circle cx="800" cy="452" r="420" stroke-width="1" stroke-dasharray="1 13"/>
+  </g>
+  <circle cx="800" cy="452" r="348" fill="url(#planet)" stroke="#d1b6ff" stroke-opacity=".55" stroke-width="2"/>
+  <g clip-path="url(#sphere)" fill="none" stroke="#eadfff" stroke-opacity=".2">
+    <ellipse cx="800" cy="452" rx="326" ry="92"/>
+    <ellipse cx="800" cy="452" rx="338" ry="190"/>
+    <ellipse cx="800" cy="452" rx="338" ry="278"/>
+    <path d="M800 104c-174 112-238 232-238 348s64 236 238 348M800 104c174 112 238 232 238 348s-64 236-238 348"/>
+    <g font-family="Inter,Arial,sans-serif" font-style="italic" font-size="29" font-weight="650" letter-spacing="2.5" fill="#fff" stroke="none" text-anchor="middle">
+      <text><textPath href="#band1" startOffset="50%">PHD RESEARCHER MENTORS · <tspan fill="#d3aaff">BUILDEMICS</tspan> · PHD RESEARCHER MENTORS</textPath></text>
+      <text><textPath href="#band2" startOffset="50%">PHD RESEARCHER MENTORS · <tspan fill="#d3aaff">BUILDEMICS</tspan> · PHD RESEARCHER MENTORS</textPath></text>
+      <text><textPath href="#band3" startOffset="50%">PHD RESEARCHER MENTORS · <tspan fill="#d3aaff">BUILDEMICS</tspan> · PHD RESEARCHER MENTORS</textPath></text>
+      <text><textPath href="#band4" startOffset="50%">PHD RESEARCHER MENTORS · <tspan fill="#d3aaff">BUILDEMICS</tspan> · PHD RESEARCHER MENTORS</textPath></text>
+      <text><textPath href="#band5" startOffset="50%">PHD RESEARCHER MENTORS · <tspan fill="#d3aaff">BUILDEMICS</tspan> · PHD RESEARCHER MENTORS</textPath></text>
+      <text><textPath href="#band6" startOffset="50%">PHD RESEARCHER MENTORS · <tspan fill="#d3aaff">BUILDEMICS</tspan> · PHD RESEARCHER MENTORS</textPath></text>
+      <text><textPath href="#band7" startOffset="50%">PHD RESEARCHER MENTORS · <tspan fill="#d3aaff">BUILDEMICS</tspan> · PHD RESEARCHER MENTORS</textPath></text>
+    </g>
+  </g>
+  <circle cx="800" cy="452" r="348" stroke="#ddcaff" stroke-opacity=".32" stroke-width="2"/>
+  <g filter="url(#glow)">
+    <circle cx="350" cy="450" r="5" fill="#e4d6ff"/>
+    <circle cx="1250" cy="450" r="5" fill="#e4d6ff"/>
+  </g>
+</svg>

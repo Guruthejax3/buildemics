@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 540" fill="none">
+  <defs>
+    <radialGradient id="sphere" cx=".34" cy=".26" r=".78">
+      <stop stop-color="#1b1428"/><stop offset=".52" stop-color="#09070e"/><stop offset="1" stop-color="#020204"/>
+    </radialGradient>
+    <clipPath id="clip"><circle cx="270" cy="270" r="235"/></clipPath>
+    <path id="row1" d="M87 106Q270 43 453 106"/><path id="row2" d="M58 157Q270 100 482 157"/>
+    <path id="row3" d="M42 209Q270 174 498 209"/><path id="row4" d="M35 268Q270 246 505 268"/>
+    <path id="row5" d="M42 329Q270 364 498 329"/><path id="row6" d="M58 383Q270 440 482 383"/>
+    <path id="row7" d="M87 434Q270 497 453 434"/>
+  </defs>
+  <circle cx="270" cy="270" r="235" fill="url(#sphere)" stroke="#ba8cee" stroke-opacity=".42" stroke-width="2"/>
+  <g clip-path="url(#clip)" font-family="Inter,Arial,sans-serif" font-size="23" font-style="italic" font-weight="700" letter-spacing="2" text-anchor="middle">
+    <g fill="#512c89" opacity=".75" transform="translate(2 2)">
+      <text><textPath href="#row1" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row2" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row3" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row4" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row5" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row6" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row7" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text>
+    </g>
+    <g fill="#f7f4ff">
+      <text><textPath href="#row1" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row2" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row3" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row4" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row5" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row6" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text><text><textPath href="#row7" startOffset="50%">PHD MENTORS · BUILDEMICS · PHD MENTORS · BUILDEMICS</textPath></text>
+    </g>
+  </g>
+</svg>
