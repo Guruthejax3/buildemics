@@ -24,6 +24,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html data-type="software" lang="en" suppressHydrationWarning>
       <body className={inter.className}>
         <Script id="buildemics-theme-init" strategy="beforeInteractive">{`(() => { try { const saved = localStorage.getItem("buildemics-theme"); const theme = saved === "dark" || saved === "light" ? saved : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = theme; document.documentElement.style.colorScheme = theme; } catch {} })();`}</Script>
+        <svg aria-hidden="true" className="logo-filter-definitions" focusable="false" height="0" width="0" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter colorInterpolationFilters="sRGB" height="110%" id="buildemics-logo-light" width="110%" x="-5%" y="-5%">
+              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -1.5 0 0 1.5" />
+            </filter>
+            <filter colorInterpolationFilters="sRGB" height="110%" id="buildemics-logo-dark" width="110%" x="-5%" y="-5%">
+              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -1.5 0 0 1.5" />
+              <feColorMatrix type="matrix" values="0 0 -.88 0 1.08  0 0 -1.21 0 1.114  0 0 -.26 0 1.032  0 0 0 1 0" />
+            </filter>
+          </defs>
+        </svg>
         {children}
       </body>
     </html>
