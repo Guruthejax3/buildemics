@@ -1,6 +1,7 @@
 import Link from "next/link";
 import MentorPartners from "../components/mentor-partners";
 import PixelGlobe from "../components/pixel-globe";
+import BuildemicsLogo from "../components/buildemics-logo";
 import { ArrowUpRight, ArrowRight, Search, Sparkles, UsersRound, BookOpenText } from "lucide-react";
 
 type PublicStudent = {
@@ -42,10 +43,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <main className="min-h-screen bg-chalk home-main" id="main-content">
       <a className="skip-link" href="#directory-title">Skip to directory</a>
       <header className="site-header">
-        <Link aria-label="Buildemics home" className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true"><BookOpenText size={21} strokeWidth={2.2} /></span>
-          <span>buildemics<span className="brand-period">.</span></span>
-        </Link>
+        <Link aria-label="Buildemics home" className="brand" href="/"><BuildemicsLogo /></Link>
         <nav aria-label="Main navigation" className="top-nav">
           <Link className="nav-link active" href="/">Explore students</Link>
           <Link className="nav-link" href="#how-it-works">How it works</Link>
@@ -128,7 +126,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="how-steps"><article><span>01</span><h3>Explore</h3><p>Find young people asking thoughtful questions and making things to learn more.</p></article><article><span>02</span><h3>Make</h3><p>Turn an interest into a project, an experiment, or a line of inquiry worth following.</p></article><article><span>03</span><h3>Share</h3><p>Students review every detail and choose what they want the public to see.</p></article></div>
       </section>
 
-      <footer className="site-footer"><Link aria-label="Buildemics home" className="brand footer-brand" href="/"><span className="brand-mark" aria-hidden="true"><BookOpenText size={19} /></span><span>buildemics<span className="brand-period">.</span></span></Link><span>Real research. Real mentors.</span><Link href="/login">Student sign in <ArrowRight size={14} /></Link><span>© {new Date().getFullYear()} Buildemics</span></footer>
+      <footer className="site-footer"><Link aria-label="Buildemics home" className="brand footer-brand" href="/"><BuildemicsLogo /></Link><span>Real research. Real mentors.</span><Link href="/login">Student sign in <ArrowRight size={14} /></Link><span>© {new Date().getFullYear()} Buildemics</span></footer>
     </main>
   );
 }

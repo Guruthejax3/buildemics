@@ -22,6 +22,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .site-header { width: min(1180px, calc(100% - 56px)); min-height: 78px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--color-ink); font-size: 19px; font-weight: 720; letter-spacing: -0.055em; }
 .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #ded5fb; border-radius: 11px; background: #fff; color: var(--color-spark); }
+.brand-original-crop { position: relative; display: block; width: 162px; height: 35px; flex: none; overflow: hidden; }
+.brand-original-logo { position: absolute; top: -9px; left: -35px; display: block; width: 272px; max-width: none; height: auto; mix-blend-mode: multiply; }
 .brand-period { color: var(--color-spark); }
 .top-nav, .header-actions { display: flex; align-items: center; gap: 26px; }
 .nav-link { color: #62636a; font-size: 13px; font-weight: 560; transition: color 160ms ease; }
@@ -169,16 +171,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hero-meta span::before { width: 5px; height: 5px; background: var(--color-lilac); }
 .hero-visual { position: relative; display: grid; place-items: center; width: min(100%, 540px); aspect-ratio: 1.08 / 1; justify-self: end; border-radius: 48%; background: radial-gradient(circle at 50% 51%, rgb(186 140 238 / 19%), transparent 67%); }
 .hero-visual::before { position: absolute; inset: 4%; border-radius: 50%; background-image: radial-gradient(rgb(92 31 208 / 18%) .8px, transparent .9px); background-size: 16px 16px; content: ""; opacity: .52; -webkit-mask-image: radial-gradient(ellipse at center, #000 14%, transparent 72%); mask-image: radial-gradient(ellipse at center, #000 14%, transparent 72%); }
-.pixel-globe { position: relative; z-index: 1; display: block; width: min(100%, 510px); height: auto; overflow: visible; animation: globe-float 9s ease-in-out infinite alternate; }
+.pixel-globe { position: relative; z-index: 1; display: block; width: min(100%, 510px); height: auto; overflow: visible; transform-origin: center; transform-style: preserve-3d; animation: globe-turn 12s ease-in-out infinite alternate; will-change: transform; }
 .globe-latitude, .globe-longitude { fill: none; stroke: rgb(92 31 208 / 13%); stroke-width: .7; }
 .globe-latitude-low, .globe-longitude-wide { stroke: rgb(92 31 208 / 9%); }
 .globe-outline { fill: none; stroke: rgb(92 31 208 / 18%); stroke-width: 1.1; }
-.globe-orbit { fill: none; stroke: rgb(186 140 238 / 82%); stroke-width: 1.15; stroke-dasharray: 2 5; transform-box: fill-box; transform-origin: center; animation: globe-orbit-spin 32s linear infinite; }
-.globe-orbit-node { fill: var(--color-spark); }
-.globe-orbit-node-small { fill: var(--color-lilac); }
 @keyframes home-hero-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes globe-float { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
-@keyframes globe-orbit-spin { from { transform: rotate(-25deg); } to { transform: rotate(335deg); } }
+@keyframes globe-turn { 0% { transform: translateY(0) rotateY(-9deg) rotateZ(-1deg); } 50% { transform: translateY(-9px) rotateY(0) rotateZ(0); } 100% { transform: translateY(0) rotateY(9deg) rotateZ(1deg); } }
 
 .partner-section { overflow: hidden; border-top: 1px solid #e4e9eb; border-bottom: 1px solid #dfe5e7; background: var(--color-chalk); }
 .partner-inner { width: min(1200px, calc(100% - 64px)); margin: 0 auto; padding: 32px 0 30px; }
@@ -290,7 +288,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-intro, .pixel-globe, .globe-orbit, .partner-track { animation: none !important; }
+  .hero-intro, .pixel-globe, .partner-track { animation: none !important; }
   .partner-track { width: 100%; transform: none !important; }
   .partner-group { flex-wrap: wrap; justify-content: center; gap: 16px 24px; min-width: 0; width: 100%; padding: 18px 8px; }
   .partner-group[aria-hidden="true"] { display: none; }

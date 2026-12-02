@@ -102,9 +102,6 @@ export default function PixelGlobe() {
         ))}
       </g>
       <circle className="globe-outline" cx="240" cy="238" r="174" />
-      <ellipse className="globe-orbit" cx="240" cy="238" rx="214" ry="82" transform="rotate(-25 240 238)" />
-      <circle className="globe-orbit-node" cx="425" cy="149" r="4" />
-      <circle className="globe-orbit-node globe-orbit-node-small" cx="52" cy="326" r="2.5" />
     </svg>
   );
 }
