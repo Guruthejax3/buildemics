@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -20,8 +21,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html data-type="software" lang="en">
-      <body className={inter.className}>{children}</body>
+    <html data-type="software" lang="en" suppressHydrationWarning>
+      <body className={inter.className}>
+        <Script id="buildemics-theme-init" strategy="beforeInteractive">{`(() => { try { const saved = localStorage.getItem("buildemics-theme"); const theme = saved === "dark" || saved === "light" ? saved : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = theme; document.documentElement.style.colorScheme = theme; } catch {} })();`}</Script>
+        {children}
+      </body>
     </html>
   );
 }

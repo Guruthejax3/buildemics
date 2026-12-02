@@ -2,6 +2,7 @@ import Link from "next/link";
 import MentorPartners from "../components/mentor-partners";
 import PixelGlobe from "../components/pixel-globe";
 import BuildemicsLogo from "../components/buildemics-logo";
+import ThemeToggle from "../components/theme-toggle";
 import { ArrowUpRight, ArrowRight, Search, Sparkles, UsersRound, BookOpenText } from "lucide-react";
 
 type PublicStudent = {
@@ -50,6 +51,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </nav>
         <div className="header-actions">
           <Link className="nav-link signin-link" href="/login">Log in</Link>
+          <ThemeToggle />
           <Link className="button button-small button-primary" href="/signup">Create a profile <ArrowUpRight size={15} /></Link>
         </div>
       </header>
