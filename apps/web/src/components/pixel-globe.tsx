@@ -100,6 +100,16 @@ export default function PixelGlobe() {
             y={pixel.y - pixel.size / 2}
           />
         ))}
+        <g aria-hidden="true" className="globe-routes">
+          <path className="globe-route" d="M 87 204 C 130 155, 171 170, 213 202 S 293 230, 365 171" />
+          <path className="globe-route globe-route-secondary" d="M 111 287 C 154 247, 201 255, 242 281 S 317 307, 374 254" />
+          <path className="globe-route globe-route-tertiary" d="M 169 111 C 202 148, 242 163, 276 150 S 332 117, 366 132" />
+          <circle className="globe-node" cx="87" cy="204" r="3.4" />
+          <circle className="globe-node globe-node-secondary" cx="213" cy="202" r="3" />
+          <circle className="globe-node globe-node-tertiary" cx="365" cy="171" r="3.4" />
+          <circle className="globe-node globe-node-secondary" cx="242" cy="281" r="3" />
+          <circle className="globe-node globe-node-tertiary" cx="366" cy="132" r="2.8" />
+        </g>
       </g>
       <circle className="globe-outline" cx="240" cy="238" r="174" />
     </svg>

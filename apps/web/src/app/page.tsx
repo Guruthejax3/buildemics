@@ -59,8 +59,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <section aria-labelledby="home-title" className="directory-hero">
         <div className="hero-content">
           <div className="hero-intro">
-            <p className="eyebrow hero-kicker"><span aria-hidden="true" className="hero-kicker-dot" /> THE BUILDEMICS STUDENT DIRECTORY</p>
-            <h1 id="home-title">Real research.<br /><span>Real mentors.</span></h1>
+            <h1 id="home-title">Young Minds.<br />Real Research.<br /><span>Lasting Impact.</span></h1>
             <p className="hero-copy">One-to-one guidance from PhD researchers for curious students in grades 6–12.</p>
             <form action="/" className="search-form" role="search">
               <Search aria-hidden="true" className="search-icon" size={19} />
@@ -128,7 +127,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="how-steps"><article><span>01</span><h3>Explore</h3><p>Find young people asking thoughtful questions and making things to learn more.</p></article><article><span>02</span><h3>Make</h3><p>Turn an interest into a project, an experiment, or a line of inquiry worth following.</p></article><article><span>03</span><h3>Share</h3><p>Students review every detail and choose what they want the public to see.</p></article></div>
       </section>
 
-      <footer className="site-footer"><Link aria-label="Buildemics home" className="brand footer-brand" href="/"><BuildemicsLogo /></Link><span>Real research. Real mentors.</span><Link href="/login">Student sign in <ArrowRight size={14} /></Link><span>© {new Date().getFullYear()} Buildemics</span></footer>
+      <footer className="site-footer"><Link aria-label="Buildemics home" className="brand footer-brand" href="/"><BuildemicsLogo /></Link><span>Young Minds. Real Research. Lasting Impact.</span><Link href="/login">Student sign in <ArrowRight size={14} /></Link><span>© {new Date().getFullYear()} Buildemics</span></footer>
     </main>
   );
 }

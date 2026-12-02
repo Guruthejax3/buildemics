@@ -12,7 +12,7 @@ export default function OpenGraphImage() {
       <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 31, fontWeight: 700, letterSpacing: -1 }}><span style={{ display: "flex", width: 48, height: 48, border: "1px solid rgba(255,255,255,.55)", borderRadius: 13, alignItems: "center", justifyContent: "center", fontSize: 30 }}>b</span>buildemics.</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
         <div style={{ fontSize: 17, letterSpacing: 3, color: "#e5d6ff" }}>THE STUDENT RESEARCH DIRECTORY</div>
-        <div style={{ display: "flex", flexDirection: "column", maxWidth: 900, fontSize: 66, fontWeight: 700, lineHeight: 1.06, letterSpacing: -3 }}>Real research.<br />Real mentors.</div>
+        <div style={{ display: "flex", flexDirection: "column", maxWidth: 900, fontSize: 66, fontWeight: 700, lineHeight: 1.06, letterSpacing: -3 }}>Young Minds.<br />Real Research.<br />Lasting Impact.</div>
         <div style={{ fontSize: 24, color: "#f1eaff" }}>One to one with PhD researchers, grades 6 to 12.</div>
       </div>
     </div>,

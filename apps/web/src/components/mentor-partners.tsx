@@ -2,13 +2,32 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const partners = ["University of Greenwich", "University of Kent", "Columbia University"];
+type PartnerLogo = { name: string; logo: string; compact?: boolean; crop?: boolean };
+
+const partnerLogos: PartnerLogo[] = [
+  { name: "University of Illinois Urbana-Champaign", logo: "/partners/illinois-formal.svg" },
+  { name: "UC San Diego", logo: "/partners/ucsd.svg" },
+  { name: "University of Melbourne", logo: "/partners/melbourne.png", compact: true },
+  { name: "Monash University", logo: "/partners/monash.png", compact: true },
+  { name: "University of Minnesota", logo: "/partners/minnesota-wordmark.png", crop: true },
+  { name: "University of Mannheim", logo: "/partners/mannheim.svg" },
+  { name: "Michigan State University", logo: "/partners/msu.jpg" },
+  { name: "Georgia State University", logo: "/partners/georgia-state-wordmark.jpg" },
+  { name: "University of Greenwich", logo: "/partners/greenwich.png" },
+  { name: "University of Kent", logo: "/partners/kent.png" },
+  { name: "Columbia University", logo: "/partners/columbia-trademark.webp" },
+];
 
 function PartnerNames({ duplicate = false }: { duplicate?: boolean }) {
   return (
     <ul aria-hidden={duplicate || undefined} aria-label={duplicate ? undefined : "Mentor partners"} className="partner-group">
-      {partners.map((partner) => (
-        <li className="partner-name" key={partner}>{partner}</li>
+      {partnerLogos.map((partner) => (
+        <li aria-label={partner.name} className="partner-card" key={partner.name}>
+          <span className="partner-logo-frame">
+            <img alt="" className={`partner-logo-image${partner.compact ? " partner-logo-compact" : ""}${partner.crop ? " partner-logo-crop" : ""}`} decoding="async" height="56" src={partner.logo} width="180" />
+          </span>
+          <span className="partner-logo-name">{partner.name}</span>
+        </li>
       ))}
     </ul>
   );
@@ -45,11 +64,12 @@ export default function MentorPartners() {
         <div className="partner-heading">
           <div>
             <p className="eyebrow">MENTOR PARTNERS</p>
-            <h2 id="mentor-partners-title">In good company.</h2>
+            <h2 id="mentor-partners-title">Good questions travel far.</h2>
           </div>
+          <span className="partner-count">11 university partners</span>
         </div>
         <div
-          aria-label="Buildemics mentor partners"
+          aria-label="Buildemics mentor partners, 11 universities"
           className="partner-ticker"
           data-paused={!isVisible || prefersReducedMotion}
           ref={tickerRef}
