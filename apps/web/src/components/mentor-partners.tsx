@@ -1,6 +1,5 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const partners = ["University of Greenwich", "University of Kent", "Columbia University"];
@@ -17,7 +16,6 @@ function PartnerNames({ duplicate = false }: { duplicate?: boolean }) {
 
 export default function MentorPartners() {
   const tickerRef = useRef<HTMLDivElement>(null);
-  const [manuallyPaused, setManuallyPaused] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
@@ -47,24 +45,13 @@ export default function MentorPartners() {
         <div className="partner-heading">
           <div>
             <p className="eyebrow">MENTOR PARTNERS</p>
-            <h2 id="mentor-partners-title">Research grows through generous guidance.</h2>
+            <h2 id="mentor-partners-title">In good company.</h2>
           </div>
-          <button
-            aria-label={prefersReducedMotion ? "Partner animation disabled by reduced motion preference" : manuallyPaused ? "Play mentor partner animation" : "Pause mentor partner animation"}
-            aria-pressed={manuallyPaused}
-            className="partner-motion-control"
-            disabled={prefersReducedMotion}
-            onClick={() => setManuallyPaused((paused) => !paused)}
-            type="button"
-          >
-            {prefersReducedMotion ? <Play aria-hidden="true" size={15} /> : manuallyPaused ? <Play aria-hidden="true" size={15} /> : <Pause aria-hidden="true" size={15} />}
-            <span>{prefersReducedMotion ? "Motion reduced" : manuallyPaused ? "Play motion" : "Pause motion"}</span>
-          </button>
         </div>
         <div
           aria-label="Buildemics mentor partners"
           className="partner-ticker"
-          data-paused={manuallyPaused || !isVisible || prefersReducedMotion}
+          data-paused={!isVisible || prefersReducedMotion}
           ref={tickerRef}
           role="region"
         >
