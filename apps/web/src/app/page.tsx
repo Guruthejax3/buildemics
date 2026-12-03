@@ -10,6 +10,7 @@ import { ArrowUpRight, ArrowRight, ArrowDown, Search, Sparkles, UsersRound, Book
 type PublicStudent = {
   slug: string;
   fullName: string;
+  profilePhotoUrl: string | null;
   headline: string | null;
   bio: string | null;
   grade: string | null;
@@ -138,7 +139,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                       <span>{student.fullName.trim().charAt(0).toUpperCase()}</span>
                     </span>
                   ) : (
-                    <span className="student-avatar">{student.fullName.trim().charAt(0).toUpperCase()}</span>
+                    <span className="student-avatar">{student.profilePhotoUrl ? <img alt="" src={student.profilePhotoUrl} /> : student.fullName.trim().charAt(0).toUpperCase()}</span>
                   )}
                   {student.isBuildemicsResearcher && <span className="researcher-badge"><Sparkles size={12} /> Programme graduate</span>}
                 </div>

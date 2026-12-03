@@ -9,6 +9,7 @@ export const StudentProfileDraftSchema = z.object({
   school: optionalText(180),
   grade: optionalText(40),
   location: optionalText(160),
+  profileImagePath: z.string().trim().min(1).max(400).nullable().optional(),
   researchInterests: z.array(z.string().trim().min(1).max(80)).max(30).optional(),
   achievements: z.array(z.string().trim().min(1).max(300)).max(50).optional(),
   schoolVisibility: z.enum(["PRIVATE", "PUBLIC"]).optional(),

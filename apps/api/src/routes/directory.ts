@@ -2,6 +2,17 @@ import { Router } from "express";
 import { getPrismaClient } from "@buildemics/database";
 import { z } from "zod";
 import { ApiError } from "../utils/api-error.js";
+import { env } from "../config/env.js";
+
+async function attachProfilePhoto<T extends { profileImagePath?: string | null }>(student: T) {
+  const { profileImagePath, ...publicStudent } = student;
+  if (!profileImagePath || !env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) return { ...publicStudent, profilePhotoUrl: null };
+  const supabase = (await import("@supabase/supabase-js")).createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
+    auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+  });
+  const { data } = await supabase.storage.from("student-avatars").createSignedUrl(profileImagePath, 300);
+  return { ...publicStudent, profilePhotoUrl: data?.signedUrl ?? null };
+}
 
 export const directoryRouter = Router();
 
@@ -66,18 +77,18 @@ directoryRouter.get("/", async (request, response) => {
       orderBy: [{ isBuildemicsResearcher: "desc" }, { publishedAt: "desc" }],
       take: 48,
       select: {
-        slug: true, fullName: true, headline: true, bio: true, grade: true, gradeVisibility: true,
+        slug: true, fullName: true, headline: true, bio: true, grade: true, gradeVisibility: true, profileImagePath: true,
         location: true, locationVisibility: true, isBuildemicsResearcher: true, researchInterests: true,
         projects: { where: { visibility: "PUBLIC" }, select: { title: true }, take: 2 },
       },
     }),
     prisma.studentProfile.count({ where }),
   ]);
-  response.json({ students: students.map(({ gradeVisibility, locationVisibility, ...student }) => ({
-    ...student,
+  response.json({ students: await Promise.all(students.map(async ({ gradeVisibility, locationVisibility, ...student }) => ({
+    ...await attachProfilePhoto(student),
     grade: gradeVisibility === "PUBLIC" ? student.grade : null,
     location: locationVisibility === "PUBLIC" ? student.location : null,
-  })), total });
+  }))), total });
 });
 
 directoryRouter.get("/:slug", async (request, response, next) => {
@@ -97,7 +108,7 @@ directoryRouter.get("/:slug", async (request, response, next) => {
   if (!student) return next(new ApiError(404, "This published student profile could not be found."));
   const { schoolVisibility, gradeVisibility, locationVisibility, ...publicProfile } = student;
   response.json({ student: {
-    ...publicProfile,
+    ...await attachProfilePhoto(publicProfile),
     school: schoolVisibility === "PUBLIC" ? student.school : null,
     grade: gradeVisibility === "PUBLIC" ? student.grade : null,
     location: locationVisibility === "PUBLIC" ? student.location : null,

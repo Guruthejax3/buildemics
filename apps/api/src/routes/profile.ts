@@ -117,6 +117,9 @@ profileRouter.delete("/generations/:generationId", async (request, response, nex
 
 profileRouter.patch("/", async (request, response) => {
   const changes = StudentProfileDraftSchema.parse(request.body);
+  if (changes.profileImagePath && (!changes.profileImagePath.startsWith(`${request.auth!.userId}/`) || changes.profileImagePath.includes(".."))) {
+    throw new ApiError(403, "You can only use a profile photo from your own account folder.");
+  }
   const current = await getOrCreateProfile(request.auth!.userId, request.auth!.email);
   const normalized = { ...changes };
   const name = changes.fullName?.trim();
