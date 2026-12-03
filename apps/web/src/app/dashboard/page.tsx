@@ -44,6 +44,18 @@ function profileDraftSnapshot(draft: ProfileDraft) {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
+function withTimeout<T>(promise: Promise<T>, milliseconds: number, message: string) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    promise,
+    new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => reject(new Error(message)), milliseconds);
+    }),
+  ]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
 export default function DashboardPage() {
   const [sessionToken, setSessionToken] = useState(""); const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [draft, setDraft] = useState<ProfileDraft>({}); const [loading, setLoading] = useState(true);
@@ -80,14 +92,22 @@ export default function DashboardPage() {
     async function load() {
       try {
         const supabase = createSupabaseBrowserClient();
-        const { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await withTimeout(
+          supabase.auth.getSession(),
+          10_000,
+          "Checking your sign-in took too long. Please try again.",
+        );
         if (!session) { window.location.replace("/login"); return; }
         if (!active) return;
         setIsAdmin(session.user.app_metadata?.role === "admin");
         setSessionToken(session.access_token);
-        const response = await fetch(`${API_URL}/me/profile`, { headers: { Authorization: `Bearer ${session.access_token}` }, cache: "no-store" });
+        const response = await withTimeout(
+          fetch(`${API_URL}/me/profile`, { headers: { Authorization: `Bearer ${session.access_token}` }, cache: "no-store" }),
+          15_000,
+          "Your workspace is taking too long to load. Check your connection and try again.",
+        );
         if (!response.ok) throw new Error(response.status === 503 ? "Connect Supabase and the database to use your workspace." : "Could not load your profile.");
-        const data = await response.json() as Workspace;
+        const data = await withTimeout(response.json() as Promise<Workspace>, 10_000, "Your profile response took too long. Please try again.");
         if (!active) return;
         setWorkspace(data); setDraft(toDraft(data.profile));
         if (!data.profile.fullName && typeof session.user.user_metadata?.full_name === "string") setDraft({ ...toDraft(data.profile), fullName: session.user.user_metadata.full_name });
@@ -237,6 +257,7 @@ export default function DashboardPage() {
           : "Your profile is ready to publish.";
 
   if (loading) return <main className="workspace-loading"><span className="loading-dot" />Opening your private workspace…</main>;
+  if (!workspace && error) return <main className="workspace-loading workspace-load-error"><div><p className="eyebrow">STUDENT WORKSPACE</p><h1>We couldn’t open your workspace.</h1><p role="alert">{error}</p><div className="verification-actions"><button className="button button-primary" onClick={() => window.location.reload()} type="button">Try again</button><Link className="button button-outline" href="/login">Back to sign in</Link></div></div></main>;
   return <main className="workspace-page"><header className="workspace-header"><Link className="brand" href="/"><BuildemicsLogo /></Link><div className="workspace-header-right"><ThemeToggle /><span className={`publish-status ${workspace?.profile.isPublished ? "is-live" : ""}`}><i />{workspace?.profile.isPublished ? "Published" : "Private draft"}</span>{workspace?.profile.isPublished && <Link className="workspace-preview-link" href={`/students/${workspace.profile.slug}`} target="_blank">View profile <ExternalLink size={13} /></Link>}{isAdmin && <Link className="workspace-preview-link" href="/admin">Admin</Link>}<button className="signout-button" onClick={() => void signOut()} type="button"><LogOut size={15} /> Sign out</button></div></header>
     <div className="workspace-layout"><aside className="workspace-sidebar"><p className="eyebrow">STUDENT WORKSPACE</p><h1>Your story,<br />as it grows.</h1><p className="sidebar-copy">A living record of your questions, research, and projects.</p><nav className="workspace-nav"><a className="workspace-nav-item active" href="#profile"><FileText size={16} /> Profile details</a><a className="workspace-nav-item" href="#projects"><Sparkles size={16} /> Projects & skills</a><a className="workspace-nav-item" href="#research"><FlaskConical size={16} /> Research</a><a className="workspace-nav-item" href="#sharing"><Eye size={16} /> Sharing & privacy</a></nav></aside>
       <div className="workspace-main">{error && <p className="workspace-alert error" role="alert">{error}</p>}{message && <p className="workspace-alert success" role="status">{message}</p>}
