@@ -124,7 +124,7 @@ For the Vercel project, import this repository and set **Root Directory** to `ap
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
 
-Add the server-side variables from `.env.example` to the API host: `PORT` (provided by most hosts), `WEB_ORIGIN` (the Vercel site origin), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL` (Supabase pooled URL), `DIRECT_URL` (Supabase direct URL), `OPENAI_API_KEY`, and optionally `OPENAI_MODEL`. Do not add database or OpenAI credentials to Vercel `NEXT_PUBLIC_*` variables.
+Add the server-side variables from `.env.example` to the API host: `PORT` (provided by most hosts), `WEB_ORIGIN` (the Vercel site origin), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL` (Supabase pooled URL), `DIRECT_URL` (Supabase direct URL), `OPENAI_API_KEY`, and optionally `OPENAI_MODEL`. `WEB_ORIGIN` accepts a comma-separated list of exact origins when local ports or specific Vercel previews need access. Do not add database or OpenAI credentials to Vercel `NEXT_PUBLIC_*` variables.
 
 Before the first production release, apply database migrations from the repository root with `npm run db:deploy`, apply the private-document storage SQL in the Supabase project, and add the production `/auth/callback` URL to Supabase Auth's allowed redirect URLs. The existing database and storage migrations have already been applied to the connected project used for local development. After deploying the API, set `NEXT_PUBLIC_API_URL`, `API_URL`, and `WEB_ORIGIN` to the real deployment origins, then redeploy the web app so server and browser requests point at the live API.
 

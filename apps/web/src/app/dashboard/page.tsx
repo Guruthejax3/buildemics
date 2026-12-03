@@ -32,6 +32,16 @@ function toDraft(profile: Profile): ProfileDraft {
   return { ...profile, researchInterests: profile.researchInterests.join(", "), achievements: profile.achievements.join("\n") };
 }
 
+function profileDraftSnapshot(draft: ProfileDraft) {
+  return JSON.stringify({
+    fullName: draft.fullName ?? "", headline: draft.headline ?? "", bio: draft.bio ?? "",
+    school: draft.school ?? "", grade: draft.grade ?? "", location: draft.location ?? "",
+    researchInterests: (draft.researchInterests ?? "").split(",").map((item) => item.trim()).filter(Boolean),
+    achievements: (draft.achievements ?? "").split("\n").map((item) => item.trim()).filter(Boolean),
+    schoolVisibility: draft.schoolVisibility, gradeVisibility: draft.gradeVisibility, locationVisibility: draft.locationVisibility,
+  });
+}
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export default function DashboardPage() {
@@ -45,6 +55,8 @@ export default function DashboardPage() {
   const [researchTitle, setResearchTitle] = useState(""); const [researchArea, setResearchArea] = useState("");
   const [researchQuestion, setResearchQuestion] = useState(""); const [researchAbstract, setResearchAbstract] = useState("");
   const [reviewChecked, setReviewChecked] = useState(false);
+  const [sharingBusy, setSharingBusy] = useState(false); const [reviewBusy, setReviewBusy] = useState(false); const [publishing, setPublishing] = useState(false);
+  const [sharingError, setSharingError] = useState(""); const [sharingMessage, setSharingMessage] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
 
   const api = useCallback(async (path: string, init: RequestInit = {}) => {
@@ -101,9 +113,16 @@ export default function DashboardPage() {
   }
 
   async function updateConsent(consent: boolean) {
-    setError(""); setMessage("");
-    try { const data = await api("/me/profile/consent", { method: "PATCH", body: JSON.stringify({ consent }) }) as { profile: Profile }; setWorkspace((current) => current ? { ...current, profile: data.profile } : current); setDraft(toDraft(data.profile)); setMessage(consent ? "Sharing is enabled. Publish your profile when you're ready." : "Your profile is unpublished and removed from the public directory."); setReviewChecked(false); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not update sharing preferences."); }
+    setSharingBusy(true); setSharingError(""); setSharingMessage(""); setError(""); setMessage("");
+    try {
+      const data = await api("/me/profile/consent", { method: "PATCH", body: JSON.stringify({ consent }) }) as { profile: Profile };
+      setWorkspace((current) => current ? { ...current, profile: data.profile } : current);
+      setDraft(toDraft(data.profile));
+      setSharingMessage(consent ? "Directory sharing is on. Confirm your review, then publish." : "Sharing is off. Your profile is private.");
+      setReviewChecked(false);
+    } catch (cause) {
+      setSharingError(cause instanceof Error ? cause.message : "Could not update sharing preferences.");
+    } finally { setSharingBusy(false); }
   }
 
   async function submitProject(event: FormEvent<HTMLFormElement>) {
@@ -179,14 +198,47 @@ export default function DashboardPage() {
   async function toggleResearchVisibility(item: Research) { setError(""); try { await api(`/me/profile/research/${item.id}`, { method: "PATCH", body: JSON.stringify({ visibility: item.visibility === "PUBLIC" ? "PRIVATE" : "PUBLIC" }) }); await refresh(); setMessage("Research visibility updated. Review your profile again before publishing."); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not update research visibility."); } }
   async function deleteDocument(id: string) { setError(""); try { await api(`/me/profile/documents/${id}`, { method: "DELETE" }); await refresh(); setMessage("Private PDF and its profile-generation link were deleted."); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not delete document."); } }
   async function deleteGeneration(id: string) { setError(""); try { await api(`/me/profile/generations/${id}`, { method: "DELETE" }); await refresh(); setMessage("AI draft history item deleted."); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not delete AI history."); } }
-  async function markReviewed() { setError(""); try { const data = await api("/me/profile/review", { method: "POST", body: JSON.stringify({ confirmed: true }) }) as { profile: Profile }; setWorkspace((current) => current ? { ...current, profile: data.profile } : current); setDraft(toDraft(data.profile)); setReviewChecked(true); setMessage("Review recorded. You can publish when consent is enabled."); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not record your review."); } }
-  async function publish() { setError(""); try { const data = await api("/me/profile/publish", { method: "POST", body: JSON.stringify({}) }) as { profile: Profile }; setWorkspace((current) => current ? { ...current, profile: data.profile } : current); setDraft(toDraft(data.profile)); setMessage("Your profile is now published."); } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not publish your profile."); } }
+  async function markReviewed() {
+    setReviewBusy(true); setSharingError(""); setSharingMessage("");
+    try {
+      const data = await api("/me/profile/review", { method: "POST", body: JSON.stringify({ confirmed: true }) }) as { profile: Profile };
+      setWorkspace((current) => current ? { ...current, profile: data.profile } : current);
+      setDraft(toDraft(data.profile)); setReviewChecked(true);
+      setSharingMessage("Review saved. You can publish when the remaining steps are complete.");
+    } catch (cause) {
+      setSharingError(cause instanceof Error ? cause.message : "Could not record your review.");
+    } finally { setReviewBusy(false); }
+  }
+  async function publish() {
+    if (publishing || !workspace?.profile.publicConsent || !workspace.profile.reviewedAt || !profileComplete || hasUnsavedProfileChanges) return;
+    setPublishing(true); setSharingError(""); setSharingMessage("");
+    try {
+      const data = await api("/me/profile/publish", { method: "POST", body: JSON.stringify({}) }) as { profile: Profile };
+      setWorkspace((current) => current ? { ...current, profile: data.profile } : current);
+      setDraft(toDraft(data.profile));
+      setSharingMessage("Your profile is published and visible in the directory.");
+    } catch (cause) {
+      setSharingError(cause instanceof Error ? cause.message : "Could not publish your profile.");
+    } finally { setPublishing(false); }
+  }
   async function signOut() { const supabase = createSupabaseBrowserClient(); await supabase.auth.signOut(); window.location.assign("/"); }
   function setField<K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) { setDraft((current) => ({ ...current, [key]: value })); }
 
+  const profileComplete = Boolean(draft.fullName?.trim() && draft.headline?.trim() && draft.bio?.trim() && (draft.researchInterests ?? "").split(",").some((item) => item.trim()));
+  const hasUnsavedProfileChanges = Boolean(workspace && profileDraftSnapshot(draft) !== profileDraftSnapshot(toDraft(workspace.profile)));
+  const publishBlocker = !profileComplete
+    ? "Add your name, headline, bio, and at least one research interest in Profile details."
+    : hasUnsavedProfileChanges
+      ? "Save your latest profile edits before confirming your review."
+      : !workspace?.profile.publicConsent
+        ? "Turn on directory sharing to continue."
+        : !workspace.profile.reviewedAt
+          ? "Check the review box and confirm your review before publishing."
+          : "Your profile is ready to publish.";
+
   if (loading) return <main className="workspace-loading"><span className="loading-dot" />Opening your private workspace…</main>;
   return <main className="workspace-page"><header className="workspace-header"><Link className="brand" href="/"><BuildemicsLogo /></Link><div className="workspace-header-right"><ThemeToggle /><span className={`publish-status ${workspace?.profile.isPublished ? "is-live" : ""}`}><i />{workspace?.profile.isPublished ? "Published" : "Private draft"}</span>{workspace?.profile.isPublished && <Link className="workspace-preview-link" href={`/students/${workspace.profile.slug}`} target="_blank">View profile <ExternalLink size={13} /></Link>}{isAdmin && <Link className="workspace-preview-link" href="/admin">Admin</Link>}<button className="signout-button" onClick={() => void signOut()} type="button"><LogOut size={15} /> Sign out</button></div></header>
-    <div className="workspace-layout"><aside className="workspace-sidebar"><p className="eyebrow">STUDENT WORKSPACE</p><h1>Your story,<br />as it grows.</h1><p className="sidebar-copy">A living record of your questions, research, and projects.</p><nav className="workspace-nav"><a className="workspace-nav-item active" href="#profile"><FileText size={16} /> Profile details</a><a className="workspace-nav-item" href="#projects"><Sparkles size={16} /> Projects & skills</a><a className="workspace-nav-item" href="#research"><FlaskConical size={16} /> Research</a><a className="workspace-nav-item" href="#sharing"><Eye size={16} /> Sharing & privacy</a></nav><div className="privacy-note"><span><Eye size={15} /></span><div><strong>Private by default</strong><p>Only you can see your draft until you publish it.</p></div></div></aside>
+    <div className="workspace-layout"><aside className="workspace-sidebar"><p className="eyebrow">STUDENT WORKSPACE</p><h1>Your story,<br />as it grows.</h1><p className="sidebar-copy">A living record of your questions, research, and projects.</p><nav className="workspace-nav"><a className="workspace-nav-item active" href="#profile"><FileText size={16} /> Profile details</a><a className="workspace-nav-item" href="#projects"><Sparkles size={16} /> Projects & skills</a><a className="workspace-nav-item" href="#research"><FlaskConical size={16} /> Research</a><a className="workspace-nav-item" href="#sharing"><Eye size={16} /> Sharing & privacy</a></nav></aside>
       <div className="workspace-main">{error && <p className="workspace-alert error" role="alert">{error}</p>}{message && <p className="workspace-alert success" role="status">{message}</p>}
         {!process.env.NEXT_PUBLIC_SUPABASE_URL && <div className="workspace-alert error" role="status">Supabase isn’t configured yet. Add the Supabase project details from <code>.env.example</code> to enable sign-in.</div>}
         <section className="workspace-section" id="profile"><div className="workspace-section-heading"><div><p className="eyebrow">01 · YOUR PROFILE</p><h2>Introduce yourself</h2><p>Write in your own voice. Your profile starts private.</p></div><span className="section-number">01</span></div>
@@ -195,7 +247,22 @@ export default function DashboardPage() {
         </section>
         <section className="workspace-section" id="projects"><div className="workspace-section-heading"><div><p className="eyebrow">02 · THINGS YOU’VE MADE</p><h2>Projects & skills</h2><p>Show the process behind your ideas, not just the outcome.</p></div><span className="section-number">02</span></div><div className="project-list">{workspace?.projects.length ? workspace.projects.map((project) => <article className="project-row" key={project.id}><span className="project-icon"><Sparkles size={16} /></span><div><strong>{project.title}</strong><span>{project.visibility === "PUBLIC" ? "Public project" : "Private project"}{project.projectUrl ? ` · ${project.projectUrl}` : ""}</span></div><button aria-label={`Make ${project.title} ${project.visibility === "PUBLIC" ? "private" : "public"}`} className="icon-button" onClick={() => void toggleProjectVisibility(project)} title={project.visibility === "PUBLIC" ? "Make private" : "Make public"} type="button"><Eye size={14} /></button><button aria-label={`Delete ${project.title}`} className="icon-button delete-button" onClick={() => void deleteProject(project.id)} type="button"><Trash2 size={15} /></button></article>) : <p className="project-empty">No projects yet. Start with something you’re working on.</p>}</div><form className="project-add-form" onSubmit={(event) => void submitProject(event)}><label>Project title<input maxLength={140} onChange={(e) => setProjectTitle(e.target.value)} placeholder="A small experiment, prototype, or study" required value={projectTitle} /></label><label>Project link <span className="optional-label">optional</span><input onChange={(e) => setProjectUrl(e.target.value)} placeholder="https://" type="url" value={projectUrl} /></label><button className="button button-outline" type="submit"><Plus size={15} /> Add private project</button></form><div className="skill-editor"><p>Your skills</p><div className="skill-editor-list">{workspace?.skills.map((skill) => <span key={skill.id}>{skill.name}<button aria-label={`Make ${skill.name} ${skill.visibility === "PUBLIC" ? "private" : "public"}`} onClick={() => void toggleSkillVisibility(skill)} title={skill.visibility === "PUBLIC" ? "Make private" : "Make public"} type="button"><Eye size={12} /></button><button aria-label={`Remove ${skill.name}`} onClick={() => void deleteSkill(skill.id)} type="button"><Trash2 size={12} /></button></span>)}</div><form onSubmit={(event) => void addSkill(event)}><label className="sr-only" htmlFor="new-skill">Add a skill or tool</label><input id="new-skill" maxLength={80} onChange={(event) => setSkillName(event.target.value)} placeholder="Add a skill or tool" required value={skillName} /><button className="button button-outline" type="submit"><Plus size={14} /> Add private skill</button></form></div></section>
         <section className="workspace-section" id="research"><div className="workspace-section-heading"><div><p className="eyebrow">03 · QUESTIONS IN MOTION</p><h2>Research</h2><p>Capture the question, process, and what you’re learning so far.</p></div><span className="section-number">03</span></div><div className="project-list">{workspace?.research.length ? workspace.research.map((item) => <article className="project-row" key={item.id}><span className="project-icon"><FlaskConical size={16} /></span><div><strong>{item.title}</strong><span>{item.visibility === "PUBLIC" ? "Public research" : "Private draft"}{item.researchArea ? ` · ${item.researchArea}` : ""}</span></div><button aria-label={`Make ${item.title} ${item.visibility === "PUBLIC" ? "private" : "public"}`} className="icon-button" onClick={() => void toggleResearchVisibility(item)} title={item.visibility === "PUBLIC" ? "Make private" : "Make public"} type="button"><Eye size={14} /></button><button aria-label={`Delete ${item.title}`} className="icon-button delete-button" onClick={() => void deleteResearch(item.id)} type="button"><Trash2 size={15} /></button></article>) : <p className="project-empty">Your research questions and investigations will live here.</p>}</div><form className="research-add-form" onSubmit={(event) => void addResearch(event)}><div className="form-two-col"><label>Research title<input maxLength={180} onChange={(event) => setResearchTitle(event.target.value)} required value={researchTitle} /></label><label>Research area<input maxLength={120} onChange={(event) => setResearchArea(event.target.value)} placeholder="e.g. ecology" value={researchArea} /></label></div><label>Research question<input maxLength={500} onChange={(event) => setResearchQuestion(event.target.value)} placeholder="What are you trying to find out?" value={researchQuestion} /></label><label>Abstract or notes<textarea maxLength={5000} onChange={(event) => setResearchAbstract(event.target.value)} rows={3} value={researchAbstract} /></label><button className="button button-outline" type="submit"><Plus size={14} /> Add private research</button></form></section>
-        <section className="workspace-section" id="sharing"><div className="workspace-section-heading"><div><p className="eyebrow">04 · YOUR CHOICE</p><h2>Sharing & privacy</h2><p>You can change your mind and unpublish at any time.</p></div><span className="section-number">04</span></div><div className="consent-panel"><div className="consent-copy"><strong>Show my profile in the Buildemics public directory.</strong><p>When enabled, the profile and only details you mark public can be seen by directory visitors. Your email and uploaded documents stay private.</p></div><button aria-checked={workspace?.profile.publicConsent ?? false} aria-label="Show my profile in the Buildemics public directory" className={`consent-toggle ${workspace?.profile.publicConsent ? "on" : ""}`} onClick={() => void updateConsent(!workspace?.profile.publicConsent)} role="switch" type="button"><span /></button></div><div className="review-panel"><div className="review-number">05</div><div className="review-copy"><strong>Review before publishing</strong><p>Check your details for accuracy and make sure every public field is one you want to share.</p><label className="review-check"><input checked={reviewChecked} onChange={(e) => setReviewChecked(e.target.checked)} type="checkbox" /> I have reviewed this profile and confirm it reflects what I want to share.</label></div><button className="button button-outline review-button" disabled={!reviewChecked || saving} onClick={() => void markReviewed()} type="button"><Check size={15} /> Confirm review</button></div><div className="publish-row"><div><strong>{workspace?.profile.isPublished ? "Your profile is live." : "Ready when you are."}</strong><p>{workspace?.profile.isPublished ? "Your public profile is visible in the directory." : "Publishing is a separate step after consent and review."}</p></div>{workspace?.profile.isPublished ? <button className="button button-outline" onClick={() => void api("/me/profile/unpublish", { method: "POST", body: "{}" }).then(() => refresh()).then(() => setMessage("Your profile is now private." )).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "Could not unpublish."))} type="button">Unpublish</button> : <button className="button button-primary" disabled={!workspace?.profile.publicConsent || !workspace?.profile.reviewedAt} onClick={() => void publish()} type="button"><ArrowUpRight size={15} /> Publish profile</button>}</div><p className="publish-requirements">To publish: add name, headline, bio, and at least one research interest; enable directory consent; review; then publish.</p></section>
+        <section className="workspace-section" id="sharing">
+          <div className="workspace-section-heading"><div><p className="eyebrow">04 · YOUR CHOICE</p><h2>Sharing & privacy</h2><p>You can change your mind and unpublish at any time.</p></div><span className="section-number">04</span></div>
+          {sharingError && <p className="workspace-alert error" role="alert">{sharingError}</p>}
+          {sharingMessage && <p className="workspace-alert success" role="status">{sharingMessage}</p>}
+          <div className="consent-panel">
+            <div className="consent-copy"><strong>Show my profile in the Buildemics public directory.</strong><p>When enabled, the profile and only details you mark public can be seen by directory visitors. Your email and uploaded documents stay private.</p></div>
+            <button aria-checked={workspace?.profile.publicConsent ?? false} aria-label="Show my profile in the Buildemics public directory" aria-busy={sharingBusy} className={`consent-toggle ${workspace?.profile.publicConsent ? "on" : ""}`} disabled={sharingBusy} onClick={() => void updateConsent(!workspace?.profile.publicConsent)} role="switch" type="button"><span /></button>
+          </div>
+          <div className="review-panel">
+            <div className="review-number">05</div>
+            <div className="review-copy"><strong>Review before publishing</strong><p>Check your details for accuracy and make sure every public field is one you want to share.</p><label className="review-check"><input checked={Boolean(workspace?.profile.reviewedAt) || reviewChecked} disabled={Boolean(workspace?.profile.reviewedAt) || reviewBusy} onChange={(event) => setReviewChecked(event.target.checked)} type="checkbox" /> I have reviewed this profile and confirm it reflects what I want to share.</label></div>
+            <button className="button button-outline review-button" disabled={Boolean(workspace?.profile.reviewedAt) || !reviewChecked || reviewBusy || hasUnsavedProfileChanges} onClick={() => void markReviewed()} title={hasUnsavedProfileChanges ? "Save your latest profile changes before confirming the review." : undefined} type="button">{reviewBusy ? "Saving review…" : workspace?.profile.reviewedAt ? "Review confirmed" : <><Check size={15} /> Confirm review</>}</button>
+          </div>
+          <div className="publish-row"><div><strong>{workspace?.profile.isPublished ? "Your profile is live." : "Ready when you are."}</strong><p>{workspace?.profile.isPublished ? "Your public profile is visible in the directory." : "Publishing is a separate step after consent and review."}</p></div>{workspace?.profile.isPublished ? <button className="button button-outline" disabled={publishing} onClick={() => void api("/me/profile/unpublish", { method: "POST", body: "{}" }).then(() => refresh()).then(() => setSharingMessage("Your profile is now private.")).catch((cause: unknown) => setSharingError(cause instanceof Error ? cause.message : "Could not unpublish."))} type="button">Unpublish</button> : <button aria-describedby="publish-readiness" aria-busy={publishing} className="button button-primary" disabled={!workspace?.profile.publicConsent || !workspace?.profile.reviewedAt || !profileComplete || hasUnsavedProfileChanges || publishing} onClick={() => void publish()} title={publishBlocker} type="button">{publishing ? "Publishing…" : <><ArrowUpRight size={15} /> Publish profile</>}</button>}</div>
+          {!workspace?.profile.isPublished && <p className="publish-readiness" id="publish-readiness" role="status" aria-live="polite">{publishBlocker}</p>}
+        </section>
       </div>
     </div>
   </main>;
