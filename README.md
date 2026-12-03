@@ -5,7 +5,7 @@ Buildemics is a student owned directory for grades 6–12. Students can draft a 
 ## Product flows
 
 - **Directory:** server rendered search and filters for research areas, skills, projects, grade, school (when public), and featured Buildemics Researchers. Featured researchers sort first. Only published, consented profiles are returned.
-- **Accounts:** Supabase email and password sign up, confirmation callback, sign in, session refresh, and sign out.
+- **Accounts:** Supabase email and password signup, one-time-code verification, code-based sign in, session refresh, and sign out.
 - **Student workspace:** create and edit profile drafts, set school/grade/location visibility separately, manage projects, research, and skills, preview a published profile, unpublish, and withdraw directory consent.
 - **Consent and publication:** profiles and content default to private. Consent is a separate explicit action. Students confirm a review before publication. Editing profile content unpublishes it and clears the review so updated details must be reviewed again.
 - **Resume drafting:** a student explicitly confirms AI processing, uploads a PDF into the private `student-documents` bucket, and asks the API to process it. OpenAI returns a validated structured draft. Nothing is applied to the profile or published automatically. Students can remove uploaded PDFs and their generation history association.
@@ -33,6 +33,7 @@ docs/                      Architecture and setup notes
 ```
 
 See [the project map](docs/project-map.md) for the front-end and back-end source layout, including the hero, partner strip, scroll story, API routes, services, and shared packages.
+See the [one-minute product walkthrough](docs/one-minute-walkthrough.md) for a demo script and the remaining launch steps.
 
 ## Prerequisites
 
