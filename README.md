@@ -98,6 +98,7 @@ The API has a public `GET /health` endpoint. Protected routes require `Authoriza
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Public canonical origin |
 | `NEXT_PUBLIC_API_URL` | Express API origin used by the browser |
+| `API_URL` | Express API origin used by server-rendered pages and metadata routes |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase URL used by browser and SSR clients |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
 | `PORT` | Express listen port (default `4000`) |
@@ -109,8 +110,22 @@ The API has a public `GET /health` endpoint. Protected routes require `Authoriza
 | `OPENAI_API_KEY` | Server-side OpenAI API key |
 | `OPENAI_MODEL` | Structured profile-drafting model (default `gpt-4.1-mini`) |
 
-## Current limits and deployment
+## Deploying the web app and API
 
-The product code is ready for local configuration, but a live Supabase project and production deployment are not included. Set these credentials, apply the database/storage schema, then deploy `apps/web` to Vercel and `apps/api` to Render or Railway. Configure the same environment variables in each host, set production Supabase auth redirect URLs, and set `NEXT_PUBLIC_SITE_URL` and `WEB_ORIGIN` to production origins.
+The web app and Express API are separate deployable services. Deploy `apps/web` to Vercel, and deploy `apps/api` to a Node.js host such as Render or Railway. The API is a long-running Express server; it is not deployed by the Vercel web project.
+
+For the Vercel project, import this repository and set **Root Directory** to `apps/web`. Enable **Include source files outside of the Root Directory** so the build can read the root npm workspace and `packages/shared`. Keep the Next.js framework preset and automatic build/output settings. Add these variables to the Vercel project for Production and Preview as appropriate:
+
+| Vercel variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | The canonical public site origin, without a trailing slash |
+| `NEXT_PUBLIC_API_URL` | The deployed Express API origin, without a trailing slash |
+| `API_URL` | The same deployed Express API origin; used by server-rendered pages and metadata routes |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
+
+Add the server-side variables from `.env.example` to the API host: `PORT` (provided by most hosts), `WEB_ORIGIN` (the Vercel site origin), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL` (Supabase pooled URL), `DIRECT_URL` (Supabase direct URL), `OPENAI_API_KEY`, and optionally `OPENAI_MODEL`. Do not add database or OpenAI credentials to Vercel `NEXT_PUBLIC_*` variables.
+
+Before the first production release, apply database migrations from the repository root with `npm run db:deploy`, apply the private-document storage SQL in the Supabase project, and add the production `/auth/callback` URL to Supabase Auth's allowed redirect URLs. The existing database and storage migrations have already been applied to the connected project used for local development. After deploying the API, set `NEXT_PUBLIC_API_URL`, `API_URL`, and `WEB_ORIGIN` to the real deployment origins, then redeploy the web app so server and browser requests point at the live API.
 
 The npm audit currently reports a high-severity ReDoS advisory in `effect@3.20.0`, pinned by Prisma 7.10.1's `@prisma/config`. Prisma's config package has not yet advanced to the upstream fixed Effect version. Recheck before deployment: [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw).
