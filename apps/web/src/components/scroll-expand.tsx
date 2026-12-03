@@ -81,7 +81,7 @@ export default function ScrollExpand({
     if (scrimRef.current) scrimRef.current.style.opacity = `${config.overlayScrim * eased}`;
 
     if (titleRef.current) {
-      const exit = smoothstep(0.4, 0.88, progress);
+      const exit = smoothstep(0.4, 0.68, progress);
       titleRef.current.style.opacity = `${1 - exit}`;
       titleRef.current.style.transform = `translate3d(0, ${-28 * exit}px, 0) scale(${1 + 0.06 * exit})`;
     }
