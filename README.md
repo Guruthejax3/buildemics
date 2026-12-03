@@ -51,6 +51,23 @@ See [the project map](docs/project-map.md) for the front-end and back-end source
 
 Never use a service-role key in a `NEXT_PUBLIC_*` variable. Resume files stay in private storage; the API downloads an owner's file using their verified bearer token before requesting an AI draft.
 
+## Email-code authentication
+
+Signup and sign-in use a six-digit email code. After entering a valid code, Supabase creates the browser session and the app sends the user straight to `/dashboard`.
+
+In Supabase Dashboard, keep **Confirm email** enabled. Under **Authentication → Email Templates**, update both **Confirm signup** and **Magic link** to display `{{ .Token }}` as the code and remove confirmation or magic-link anchors. Both templates must send a code; otherwise users may still receive a link that this flow does not require. Supabase's default email service has strict sending limits, so configure custom SMTP before production.
+
+Example body for either template:
+
+```html
+<h2>Your Buildemics verification code</h2>
+<p>Enter this six-digit code in Buildemics to continue:</p>
+<p style="font-size: 28px; font-weight: 700; letter-spacing: 8px">{{ .Token }}</p>
+<p>If you did not request this code, you can ignore this email.</p>
+```
+
+See [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates) and [email OTP sign-in](https://supabase.com/docs/guides/auth/auth-email-passwordless) for template and delivery settings.
+
 ## Install and run
 
 ```bash
