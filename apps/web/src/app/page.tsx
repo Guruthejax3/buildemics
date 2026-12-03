@@ -59,15 +59,19 @@ async function getStudents(searchParams: Record<string, string | string[] | unde
     if (typeof value === "string" && value.trim()) params.set(key, value.trim());
   }
   const baseUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+  const sampleFallback = () => {
+    const samples = filterSampleStudents(searchParams);
+    return { students: samples, total: samples.length, available: false, sampleData: true };
+  };
   try {
     const response = await fetch(`${baseUrl}/directory?${params.toString()}`, { cache: "no-store" });
-    if (!response.ok) return { students: [] as PublicStudent[], total: 0, available: false, sampleData: false };
+    if (!response.ok) return sampleFallback();
     const data = (await response.json()) as DirectoryResponse;
     if ((data.total ?? 0) > 0) return { students: data.students ?? [], total: data.total, available: true, sampleData: false };
 
     if (params.size > 0) {
       const baseline = await fetch(`${baseUrl}/directory`, { cache: "no-store" });
-      if (!baseline.ok) return { students: [], total: 0, available: true, sampleData: false };
+      if (!baseline.ok) return sampleFallback();
       const baselineData = await baseline.json() as DirectoryResponse;
       if ((baselineData.total ?? 0) > 0) return { students: [], total: 0, available: true, sampleData: false };
     }
@@ -75,7 +79,7 @@ async function getStudents(searchParams: Record<string, string | string[] | unde
     const samples = filterSampleStudents(searchParams);
     return { students: samples, total: samples.length, available: true, sampleData: true };
   } catch {
-    return { students: [], total: 0, available: false, sampleData: false };
+    return sampleFallback();
   }
 }
 
