@@ -32,6 +32,8 @@ design-system/buildemics/  Buildemics product design system
 docs/                      Architecture and setup notes
 ```
 
+See [the project map](docs/project-map.md) for the front-end and back-end source layout, including the hero, partner strip, scroll story, API routes, services, and shared packages.
+
 ## Prerequisites
 
 - Node.js 24 LTS (Node.js 20.9 or newer) and npm 10+

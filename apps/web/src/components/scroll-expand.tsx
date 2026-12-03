@@ -92,7 +92,9 @@ export default function ScrollExpand({
     }
     if (overlayRef.current) {
       const enter = smoothstep(0.68, 1, progress);
-      overlayRef.current.style.opacity = `${enter}`;
+      // Keep the card surface fully opaque once it enters; fading the whole
+      // overlay lets the globe lettering bleed through its text and button.
+      overlayRef.current.style.opacity = enter > 0.005 ? "1" : "0";
       overlayRef.current.style.transform = `translate3d(0, ${18 * (1 - enter)}px, 0)`;
     }
   }, [endRadius, mediaZoom, overlayScrim, startHeight, startRadius, startWidth]);
@@ -191,7 +193,7 @@ export default function ScrollExpand({
             <div aria-hidden="true" className="scroll-expand__scrim" ref={scrimRef} />
             {children ? <div className="scroll-expand__overlay" ref={overlayRef}>{children}</div> : null}
           </div>
-          {title ? <h2 className="scroll-expand__title" ref={titleRef}>{title}</h2> : null}
+          {title ? <h2 className="scroll-expand__title" ref={titleRef}><span>{title}</span></h2> : null}
           {scrollHint ? <p className="scroll-expand__hint" ref={hintRef}>{scrollHint}</p> : null}
         </div>
       </div>
