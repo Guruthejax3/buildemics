@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type CSSProperties, FormEvent, useCallback, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, Check, ExternalLink, Eye, FileText, FlaskConical, LogOut, Plus, Save, Sparkles, Trash2, Upload, X } from "lucide-react";
 import BuildemicsLogo from "../../components/buildemics-logo";
+import ProfileCard from "../../components/profile-card";
 import ThemeToggle from "../../components/theme-toggle";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -374,12 +375,16 @@ export default function DashboardWorkspace({ section }: { section: DashboardSect
           <div className={`publish-preview ${workspace?.profile.isPublished ? "is-live" : ""}`}>
             <div className="publish-preview-heading"><div><p className="eyebrow">{workspace?.profile.isPublished ? "PUBLISHED · LIVE IN THE DIRECTORY" : "YOUR DIRECTORY PREVIEW"}</p><h3>{workspace?.profile.isPublished ? "Your student card is live." : "Here’s what publishing creates."}</h3><p>We turn your chosen public details into a profile card. Your email, resume, and private drafts stay private.</p></div><span className="publish-preview-status"><i />{workspace?.profile.isPublished ? "Live" : "Private preview"}</span></div>
             <div className="publish-preview-content">
-              <article aria-label="Preview of your student directory card" className="publish-directory-card">
-                <div className="publish-directory-card-top"><span className="publish-directory-avatar">{avatarUrl ? <img alt="" src={avatarUrl} /> : (workspace?.profile.fullName?.trim().charAt(0).toUpperCase() || "S")}</span><span className="publish-directory-label"><Sparkles size={12} /> STUDENT RESEARCHER</span></div>
-                <div className="publish-directory-copy"><p>{workspace?.profile.gradeVisibility === "PUBLIC" && workspace.profile.grade ? `GRADE ${workspace.profile.grade}` : "YOUNG RESEARCHER"}{workspace?.profile.locationVisibility === "PUBLIC" && workspace.profile.location ? ` · ${workspace.profile.location}` : ""}</p><h4>{workspace?.profile.fullName || "Your name"}</h4><strong>{workspace?.profile.headline || "Your research interests and ideas"}</strong><span>{workspace?.profile.bio || "A short introduction to what you are curious about and what you are exploring."}</span></div>
-                {Boolean(workspace?.profile.researchInterests.length) && <div className="publish-directory-interests">{workspace?.profile.researchInterests.slice(0, 3).map((interest) => <span key={interest}>{interest}</span>)}</div>}
-                <span aria-hidden="true" className="publish-directory-arrow"><ArrowUpRight size={16} /></span>
-              </article>
+              <ProfileCard preview student={{
+                slug: workspace?.profile.slug || "preview",
+                fullName: workspace?.profile.fullName || "Your name",
+                profilePhotoUrl: avatarUrl || null,
+                headline: workspace?.profile.headline || "Your research interests and ideas",
+                grade: workspace?.profile.gradeVisibility === "PUBLIC" ? workspace.profile.grade : null,
+                location: workspace?.profile.locationVisibility === "PUBLIC" ? workspace.profile.location : null,
+                isBuildemicsResearcher: false,
+                researchInterests: workspace?.profile.researchInterests || [],
+              }} />
               <div className="publish-preview-steps" aria-label="What happens after publishing"><div className="publish-preview-step"><span>01</span><div><strong>Your card is created</strong><p>Name, photo or initials, headline, bio, and interests.</p></div></div><div className="publish-preview-step"><span>02</span><div><strong>It joins the directory</strong><p>Visitors can discover your public profile and open its full page.</p></div></div><div className="publish-preview-step"><span>03</span><div><strong>You stay in control</strong><p>Change what’s public or unpublish from this page anytime.</p></div></div></div>
             </div>
             {workspace?.profile.isPublished && <div className="publish-preview-actions"><span><Check size={15} /> Your public profile is now discoverable.</span><div><Link className="button button-outline" href="/#student-list">See the directory <ArrowRight size={15} /></Link><Link className="button button-primary" href={`/students/${workspace.profile.slug}`} target="_blank">Open your profile <ExternalLink size={14} /></Link></div></div>}

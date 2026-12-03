@@ -13,6 +13,7 @@
     "dev": "npm run build --workspace=@buildemics/shared && concurrently -k -n web,api -c cyan,magenta \"npm:dev --workspace=@buildemics/web\" \"npm:dev --workspace=@buildemics/api\"",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run build --workspace=@buildemics/shared && npm run build --workspace=@buildemics/database && npm run typecheck --workspaces --if-present",
+    "test": "npm run build --workspace=@buildemics/shared && npm run build --workspace=@buildemics/database && npm run build --workspace=@buildemics/api && node --test apps/api/test/*.test.mjs",
     "db:generate": "npm run db:generate --workspace=@buildemics/database",
     "db:migrate": "npm run db:migrate --workspace=@buildemics/database",
     "db:deploy": "npm run db:deploy --workspace=@buildemics/database",

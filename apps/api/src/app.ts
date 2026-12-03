@@ -10,6 +10,16 @@ import { adminRouter } from "./routes/admin.js";
 export const app = express();
 
 app.disable("x-powered-by");
+app.use((_request, response, next) => {
+  response.setHeader("X-Content-Type-Options", "nosniff");
+  response.setHeader("X-Frame-Options", "DENY");
+  response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  if (process.env.NODE_ENV === "production" && env.WEB_ORIGIN.every((origin) => origin.startsWith("https://"))) {
+    response.setHeader("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
+  }
+  next();
+});
 app.use(cors({
   origin(origin, callback) {
     callback(null, !origin || env.WEB_ORIGIN.includes(origin));

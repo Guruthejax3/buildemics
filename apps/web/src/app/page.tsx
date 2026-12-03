@@ -2,10 +2,12 @@ import Link from "next/link";
 import MentorPartners from "../components/mentor-partners";
 import TypographyGlobe from "../components/typography-globe";
 import ScrollExpand from "../components/scroll-expand";
-import HoloCard from "../components/holo-card";
+import ProfileCard from "../components/profile-card";
 import BuildemicsLogo from "../components/buildemics-logo";
 import ThemeToggle from "../components/theme-toggle";
-import { ArrowUpRight, ArrowRight, ArrowDown, Search, Sparkles, UsersRound, BookOpenText } from "lucide-react";
+import { expandDirectorySearch } from "@buildemics/shared";
+import { SAMPLE_STUDENTS, type SampleStudent } from "../lib/sample-students";
+import { ArrowUpRight, ArrowRight, ArrowDown, Search, UsersRound, BookOpenText } from "lucide-react";
 
 type PublicStudent = {
   slug: string;
@@ -17,9 +19,38 @@ type PublicStudent = {
   location: string | null;
   isBuildemicsResearcher: boolean;
   researchInterests: string[];
+  isSampleProfile?: boolean;
 };
 
 type DirectoryResponse = { students: PublicStudent[]; total: number };
+
+function filterSampleStudents(query: Record<string, string | string[] | undefined>): SampleStudent[] {
+  const value = (key: string) => typeof query[key] === "string" ? (query[key] as string).trim().toLowerCase() : "";
+  const q = value("q");
+  const searchTerms = expandDirectorySearch(q);
+  const interest = value("interest");
+  const skill = value("skill");
+  const project = value("project");
+  const school = value("school");
+  const grade = value("grade");
+  const researcher = value("researcher");
+
+  return SAMPLE_STUDENTS.filter((student) => {
+    const corpus = [student.fullName, student.headline, student.bio, ...student.researchInterests,
+      ...student.research.flatMap((item) => [item.title, item.researchArea, item.researchQuestion, item.abstract]),
+      ...student.projects.flatMap((item) => [item.title, item.description, ...item.technologies]),
+      ...student.skills.map((item) => item.name)].join(" ").toLowerCase();
+    if (searchTerms.length && !searchTerms.some((term) => corpus.includes(term.toLowerCase()))) return false;
+    if (interest && !student.researchInterests.some((item) => item.toLowerCase().includes(interest)) && !student.research.some((item) => item.researchArea.toLowerCase().includes(interest))) return false;
+    if (skill && !student.skills.some((item) => item.name.toLowerCase().includes(skill))) return false;
+    if (project && !student.projects.some((item) => item.title.toLowerCase().includes(project) || item.description.toLowerCase().includes(project))) return false;
+    if (school) return false;
+    if (grade && student.grade !== grade) return false;
+    if (researcher === "true" && !student.isBuildemicsResearcher) return false;
+    if (researcher === "false" && student.isBuildemicsResearcher) return false;
+    return true;
+  });
+}
 
 async function getStudents(searchParams: Record<string, string | string[] | undefined>) {
   const params = new URLSearchParams();
@@ -30,19 +61,28 @@ async function getStudents(searchParams: Record<string, string | string[] | unde
   const baseUrl = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
   try {
     const response = await fetch(`${baseUrl}/directory?${params.toString()}`, { cache: "no-store" });
-    if (!response.ok) return { students: [], total: 0, available: false };
+    if (!response.ok) return { students: [] as PublicStudent[], total: 0, available: false, sampleData: false };
     const data = (await response.json()) as DirectoryResponse;
-    return { students: data.students ?? [], total: data.total ?? 0, available: true };
+    if ((data.total ?? 0) > 0) return { students: data.students ?? [], total: data.total, available: true, sampleData: false };
+
+    if (params.size > 0) {
+      const baseline = await fetch(`${baseUrl}/directory`, { cache: "no-store" });
+      if (!baseline.ok) return { students: [], total: 0, available: true, sampleData: false };
+      const baselineData = await baseline.json() as DirectoryResponse;
+      if ((baselineData.total ?? 0) > 0) return { students: [], total: 0, available: true, sampleData: false };
+    }
+
+    const samples = filterSampleStudents(searchParams);
+    return { students: samples, total: samples.length, available: true, sampleData: true };
   } catch {
-    return { students: [], total: 0, available: false };
+    return { students: [], total: 0, available: false, sampleData: false };
   }
 }
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;
-  const { students, total, available } = await getStudents(query);
+  const { students, total, available, sampleData } = await getStudents(query);
   const currentQuery = typeof query.q === "string" ? query.q : "";
-  const featuredGraduateSlug = students.find((student) => student.isBuildemicsResearcher)?.slug;
 
   return (
     <main className="min-h-screen bg-chalk home-main" id="main-content">
@@ -68,7 +108,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <form action="/" className="search-form" role="search">
               <Search aria-hidden="true" className="search-icon" size={19} />
               <label className="sr-only" htmlFor="directory-search">Search students, research, or skills</label>
-              <input autoComplete="off" defaultValue={currentQuery} id="directory-search" name="q" placeholder="Search students, projects, or research" />
+              <input autoComplete="off" defaultValue={currentQuery} id="directory-search" name="q" placeholder="Try climate change, coding, or a student name" />
               <button aria-label="Search directory" className="button button-primary search-button" type="submit">Search <ArrowRight aria-hidden="true" size={16} /></button>
             </form>
             <div className="hero-meta"><span>Grades 6–12</span><span>Student-led work</span><span>Private until you publish</span></div>
@@ -117,36 +157,25 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
           <Link className="directory-nav-cta" href="/signup">Create a profile <ArrowUpRight aria-hidden="true" size={15} /></Link>
         </nav>
-        <p className="directory-priority-note">Programme graduates are featured first. Every student chooses what to share.</p>
+        <p className="directory-priority-note">{sampleData ? "Clearly marked sample profiles show how the directory works; the featured example appears first." : "Programme graduates are featured first. Every student chooses what to share."}</p>
 
         <form action="/" className="filter-bar" id="directory-filters">
-          <label className="filter-search"><Search size={16} /><span className="sr-only">Search directory</span><input defaultValue={currentQuery} name="q" placeholder="Search by name, interest, or skill" /></label>
+          <label className="filter-search"><Search size={16} /><span className="sr-only">Search directory</span><input defaultValue={currentQuery} name="q" placeholder="Try “students exploring ocean pollution”" /></label>
           <label><span className="sr-only">Research area</span><input className="filter-text" defaultValue={typeof query.interest === "string" ? query.interest : ""} name="interest" placeholder="Research area" /></label>
           <label><span className="sr-only">Skill</span><input className="filter-text" defaultValue={typeof query.skill === "string" ? query.skill : ""} name="skill" placeholder="Skill" /></label>
           <label><span className="sr-only">Project</span><input className="filter-text" defaultValue={typeof query.project === "string" ? query.project : ""} name="project" placeholder="Project" /></label>
           <label><span className="sr-only">School</span><input className="filter-text" defaultValue={typeof query.school === "string" ? query.school : ""} name="school" placeholder="School" /></label>
           <label><span className="sr-only">Grade</span><select defaultValue={typeof query.grade === "string" ? query.grade : ""} name="grade"><option value="">All grades</option>{Array.from({ length: 7 }, (_, index) => <option key={index} value={String(index + 6)}>Grade {index + 6}</option>)}</select></label>
         </form>
+        <p className="directory-search-hint">Search by name, skill, or a research question. Related topics are included in results.</p>
 
         {students.length ? (
           <div className="student-grid" id="student-list">
             {students.map((student) => (
-              <article className="student-card" key={student.slug}>
-                <div className="student-card-top">
-                  {student.slug === featuredGraduateSlug ? (
-                    <span aria-hidden="true" className="student-holo-avatar">
-                      <HoloCard alt="" backImage="" className="student-holo-avatar-effect" edgeSparkle={0.38} foilColor="#ba8cee" frame={3} glare={0.28} hoverScale={1.05} idle={false} image="/student-profile-art.svg" intensity={0.52} radius={13} shadow={false} tiltMax={8} width={48} style={{ aspectRatio: 1 }} />
-                      <span>{student.fullName.trim().charAt(0).toUpperCase()}</span>
-                    </span>
-                  ) : (
-                    <span className="student-avatar">{student.profilePhotoUrl ? <img alt="" src={student.profilePhotoUrl} /> : student.fullName.trim().charAt(0).toUpperCase()}</span>
-                  )}
-                  {student.isBuildemicsResearcher && <span className="researcher-badge"><Sparkles size={12} /> Programme graduate</span>}
-                </div>
-                <div className="student-card-copy"><p className="student-grade">{student.grade ? `GRADE ${student.grade}` : "STUDENT RESEARCHER"}{student.location ? ` · ${student.location}` : ""}</p><h3><Link href={`/students/${student.slug}`}>{student.fullName}</Link></h3><p className="student-headline">{student.headline || "Student researcher and builder"}</p>{student.bio && <p className="student-bio">{student.bio}</p>}</div>
-                {student.researchInterests.length > 0 && <div className="interest-list">{student.researchInterests.slice(0, 3).map((interest) => <span className="interest-tag" key={interest}>{interest}</span>)}</div>}
-                <Link aria-label={`View ${student.fullName}'s profile`} className="card-arrow" href={`/students/${student.slug}`}><ArrowUpRight size={18} /></Link>
-              </article>
+              <div className="directory-card-wrap" key={student.slug}>
+                {student.isSampleProfile && <span className="sample-profile-badge">Sample profile</span>}
+                <ProfileCard student={student} />
+              </div>
             ))}
           </div>
         ) : (

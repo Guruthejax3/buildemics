@@ -4,14 +4,15 @@ Buildemics is a student owned directory for grades 6–12. Students can draft a 
 
 ## Product flows
 
-- **Directory:** server rendered search and filters for research areas, skills, projects, grade, school (when public), and featured Buildemics Researchers. Featured researchers sort first. Only published, consented profiles are returned.
+- **Directory:** server rendered search and filters for research areas, skills, projects, grade, school (when public), and featured Buildemics Researchers. Natural-language search expands a small, transparent research-topic vocabulary. Featured researchers sort first. Only published, consented profiles are returned.
+- **Example directory:** when the API is reachable and the connected directory is truly empty, six clearly fictional sample profiles demonstrate profile cards and filters. Samples are never inserted into the database and are excluded from search indexing and the sitemap.
 - **Accounts:** Supabase email and password signup, one-time-code verification, code-based sign in, session refresh, and sign out.
 - **Student workspace:** create and edit profile drafts, set school/grade/location visibility separately, manage projects, research, and skills, preview a published profile, unpublish, and withdraw directory consent.
 - **Consent and publication:** profiles and content default to private. Consent is a separate explicit action. Students confirm a review before publication. Editing profile content unpublishes it and clears the review so updated details must be reviewed again.
 - **Resume drafting:** a student explicitly confirms AI processing, uploads a PDF into the private `student-documents` bucket, and asks the API to process it. OpenAI returns a validated structured draft. Nothing is applied to the profile or published automatically. Students can remove uploaded PDFs and their generation history association.
 - **Profile photos:** students can add an image to a private Storage bucket. Public profile cards receive a short-lived signed image URL only while the profile is published with consent.
-- **Workspace navigation:** profile setup is split into separate pages. Projects, research, and sharing unlock after required profile details have been completed and saved.
-- **Public profile pages:** server rendered clean slug URLs, per-profile metadata, canonical URLs, Open Graph/Twitter metadata, Person JSON-LD, sitemap entries, robots.txt, and llms.txt. Public pages do not include account emails or private fields.
+- **Workspace navigation:** profile setup is split into separate pages that can be opened in any order. Required profile details, consent, and review are checked when a student publishes.
+- **Public profile pages:** server rendered clean slug URLs, React Bits inspired interactive profile cards, share controls, per-profile Open Graph images, canonical metadata, Person JSON-LD, sitemap entries, robots.txt, and llms.txt. Public pages do not include account emails or private fields.
 - **Admin:** role-checked endpoint to mark or unmark a published student as a Buildemics Researcher. Admin role comes only from trusted Supabase `app_metadata`.
 
 ## Architecture
@@ -87,9 +88,10 @@ The web app runs at <http://localhost:3000>; Express runs at <http://localhost:4
 ```bash
 npm run typecheck
 npm run build
+npm test
 ```
 
-The API has a public `GET /health` endpoint. Protected routes require `Authorization: Bearer <Supabase access token>`.
+`npm test` runs API HTTP smoke tests for health, unauthenticated route protection, and JSON 404 behavior. The API has a public `GET /health` endpoint. Protected routes require `Authorization: Bearer <Supabase access token>`.
 
 ## Useful API routes
 

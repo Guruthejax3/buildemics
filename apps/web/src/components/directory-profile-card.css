@@ -1,0 +1,17 @@
+.profile-card-shell {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.profile-card-shell:focus-visible { border-radius: 18px; outline: 3px solid #8a4be0; outline-offset: 4px; }
+.profile-card-shell .profile-card.buildemics-profile-card { width: 100%; }
+.profile-card-shell .profile-card__researcher { position: absolute; z-index: 3; top: 19px; right: 21px; padding: 5px 8px; border: 1px solid #e4d8fb; border-radius: 999px; background: #f7f3ff; color: #5c1fd0; font-size: 9px; font-weight: 650; }
+.profile-card-shell.is-preview { max-width: 340px; }
+:root[data-theme="dark"] .profile-card-shell .profile-card__researcher { border-color: #57456f; background: #2a2238; color: #d5c2ff; }
+
+@media (max-width: 680px) {
+  .profile-card-shell .profile-card__researcher { top: 17px; right: 18px; }
+}

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { getPrismaClient } from "@buildemics/database";
+import { expandDirectorySearch } from "@buildemics/shared";
 import { z } from "zod";
 import { ApiError } from "../utils/api-error.js";
 import { env } from "../config/env.js";
@@ -38,10 +39,11 @@ directoryRouter.get("/", async (request, response) => {
     researcher: z.enum(["true", "false"]).optional(),
   }).parse(request.query);
   const prisma = getPrismaClient();
+  const searchTerms = query.q ? expandDirectorySearch(query.q) : [];
   const where = {
     publicConsent: true,
     isPublished: true,
-    ...(query.researcher === "true" ? { isBuildemicsResearcher: true } : {}),
+    ...(query.researcher ? { isBuildemicsResearcher: query.researcher === "true" } : {}),
     ...(query.grade ? { grade: query.grade, gradeVisibility: "PUBLIC" as const } : {}),
     ...(query.school ? { schoolVisibility: "PUBLIC" as const, school: { contains: query.school, mode: "insensitive" as const } } : {}),
     ...(query.interest ? { OR: [
@@ -50,25 +52,25 @@ directoryRouter.get("/", async (request, response) => {
     ] } : {}),
     ...(query.skill ? { skills: { some: { visibility: "PUBLIC" as const, name: { contains: query.skill, mode: "insensitive" as const } } } } : {}),
     ...(query.project ? { projects: { some: { visibility: "PUBLIC" as const, title: { contains: query.project, mode: "insensitive" as const } } } } : {}),
-    ...(query.q ? {
-      AND: [{ OR: [
-        { fullName: { contains: query.q, mode: "insensitive" as const } },
-        { headline: { contains: query.q, mode: "insensitive" as const } },
-        { bio: { contains: query.q, mode: "insensitive" as const } },
-        { school: { contains: query.q, mode: "insensitive" as const }, schoolVisibility: "PUBLIC" as const },
-        { location: { contains: query.q, mode: "insensitive" as const }, locationVisibility: "PUBLIC" as const },
-        { researchInterests: { has: query.q } },
+    ...(searchTerms.length ? {
+      AND: [{ OR: searchTerms.flatMap((term) => [
+        { fullName: { contains: term, mode: "insensitive" as const } },
+        { headline: { contains: term, mode: "insensitive" as const } },
+        { bio: { contains: term, mode: "insensitive" as const } },
+        { school: { contains: term, mode: "insensitive" as const }, schoolVisibility: "PUBLIC" as const },
+        { location: { contains: term, mode: "insensitive" as const }, locationVisibility: "PUBLIC" as const },
+        { researchInterests: { has: term } },
         { research: { some: { visibility: "PUBLIC" as const, OR: [
-          { title: { contains: query.q, mode: "insensitive" as const } },
-          { researchArea: { contains: query.q, mode: "insensitive" as const } },
-          { researchQuestion: { contains: query.q, mode: "insensitive" as const } },
+          { title: { contains: term, mode: "insensitive" as const } },
+          { researchArea: { contains: term, mode: "insensitive" as const } },
+          { researchQuestion: { contains: term, mode: "insensitive" as const } },
         ] } } },
         { projects: { some: { visibility: "PUBLIC" as const, OR: [
-          { title: { contains: query.q, mode: "insensitive" as const } },
-          { description: { contains: query.q, mode: "insensitive" as const } },
+          { title: { contains: term, mode: "insensitive" as const } },
+          { description: { contains: term, mode: "insensitive" as const } },
         ] } } },
-        { skills: { some: { visibility: "PUBLIC" as const, name: { contains: query.q, mode: "insensitive" as const } } } },
-      ] }],
+        { skills: { some: { visibility: "PUBLIC" as const, name: { contains: term, mode: "insensitive" as const } } } },
+      ]) }],
     } : {}),
   };
   const [students, total] = await Promise.all([
