@@ -72,4 +72,22 @@ export const SAMPLE_STUDENTS: SampleStudent[] = [
     research: [{ id: "noah-research", title: "Useful feedback for language practice", researchArea: "Artificial intelligence", researchQuestion: "Which kinds of digital feedback help learners decide what to try next?", abstract: "A planned comparison of feedback styles with attention to clarity, learner confidence, and independent choice.", methodology: null, findings: null, publicationUrl: null }],
     skills: [{ id: "noah-skill-1", name: "Study design", category: "Research" }, { id: "noah-skill-2", name: "Data ethics", category: "Research" }],
   },
+  {
+    slug: "sample-priya-shah", fullName: "Priya Shah", headline: "Finding better ways to save water at school",
+    bio: "I’m curious about the small choices that add up to a lot of water use. I’m comparing simple ways a school community can notice leaks and make water-saving habits easier to follow.",
+    school: null, grade: "7", location: null, profilePhotoUrl: null, researchInterests: ["Water conservation", "Environmental science", "Community design"],
+    achievements: ["Created a student-friendly water audit checklist"], isBuildemicsResearcher: false, isSampleProfile: true,
+    projects: [{ id: "priya-project", title: "School water-watch checklist", description: "A practical checklist for recording water use observations and sharing possible improvements with a school community.", projectType: "Community science project", technologies: ["Observation", "Data collection"], githubUrl: null, demoUrl: null, projectUrl: null }],
+    research: [{ id: "priya-research", title: "Small habits, shared water savings", researchArea: "Environmental science", researchQuestion: "Which everyday changes could help a school reduce avoidable water use?", abstract: "A student-led plan to observe common water-use points and compare low-cost ideas for making conservation easier.", methodology: null, findings: null, publicationUrl: null }],
+    skills: [{ id: "priya-skill-1", name: "Observation", category: "Research" }, { id: "priya-skill-2", name: "Community outreach", category: "Communication" }],
+  },
+  {
+    slug: "sample-oliver-brooks", fullName: "Oliver Brooks", headline: "Designing clearer maps for getting around town",
+    bio: "I like noticing where people get stuck when they use everyday information. My project explores how clearer symbols and route notes could help young people find local places with more confidence.",
+    school: null, grade: "11", location: null, profilePhotoUrl: null, researchInterests: ["Human-centered design", "Geography", "Accessibility"],
+    achievements: ["Tested a first map draft with student volunteers"], isBuildemicsResearcher: false, isSampleProfile: true,
+    projects: [{ id: "oliver-project", title: "A more welcoming town map", description: "A prototype local map that tests plain-language labels, readable symbols, and useful route details.", projectType: "Design prototype", technologies: ["Map design", "User feedback"], githubUrl: null, demoUrl: null, projectUrl: null }],
+    research: [{ id: "oliver-research", title: "What makes a route map easier to use?", researchArea: "Human-centered design", researchQuestion: "Which map details help students choose and follow a route around town?", abstract: "A small usability study comparing map labels and symbols, with attention to readability and accessible route information.", methodology: null, findings: null, publicationUrl: null }],
+    skills: [{ id: "oliver-skill-1", name: "Map design", category: "Design" }, { id: "oliver-skill-2", name: "Usability feedback", category: "Research" }],
+  },
 ];
